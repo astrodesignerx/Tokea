@@ -50,55 +50,89 @@
 .pages-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 1.5vw, 1.25rem); }
 @media (min-width: 64rem) { .pages-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .gallery-cover {
-  --gallery-inset: clamp(.65rem, 1.5vw, 1.125rem);
+  --glass-light: #dafa9c;
+  --glass-mid: #8caf42;
+  --glass-deep: #2e4c27;
   position: relative;
   aspect-ratio: 5 / 4;
   overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
   border-radius: inherit;
   border-bottom: 1px solid var(--border);
-  background: var(--muted);
+  background:
+    radial-gradient(ellipse 94% 70% at 50% 47%, color-mix(in srgb, var(--glass-deep), #141918 30%), transparent 79%),
+    linear-gradient(#121616 20%, #0f1111 78%, #191d1c);
 }
-.gallery-media {
+.gallery-cover[data-tint="1"] { --glass-light: #a1fff0; --glass-mid: #49b6b0; --glass-deep: #145257; }
+.gallery-cover[data-tint="2"] { --glass-light: #ecd8ff; --glass-mid: #ad88ef; --glass-deep: #422f6b; }
+.gallery-cover[data-tint="3"] { --glass-light: #ffe1a0; --glass-mid: #daa355; --glass-deep: #64431f; }
+
+.gallery-cover::before, .gallery-cover::after {
+  content: "";
   position: absolute;
-  inset: var(--gallery-inset) 12.5%;
+  top: 78%;
+  border-radius: 50%;
+  transform: rotate(-9deg);
+}
+.gallery-cover::before {
+  inset-inline: -18%;
+  height: 30%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--glass-mid) 36%, transparent), transparent 66%);
+}
+.gallery-cover::after {
+  inset-inline: 18%;
+  height: 10%;
+  background: #050605;
+  filter: blur(5px);
+}
+.gallery-glass-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  pointer-events: none;
-  transition: opacity var(--pages-settle) var(--pages-ease), transform var(--pages-settle) var(--pages-ease) 35ms;
+  perspective: 380px;
+  transition: transform var(--pages-settle) var(--pages-ease) 35ms;
 }
-.gallery-media :is(img, video, canvas, .gallery-html-sheet, .gallery-fallback) {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  min-width: 0;
-  min-height: 0;
-  box-shadow: 0 2px 5px rgb(0 0 0 / .14), 0 7px 16px rgb(0 0 0 / .12);
-}
-.gallery-html-sheet, .gallery-fallback {
-  height: 100%;
-  aspect-ratio: 5 / 6;
-  overflow: hidden;
-}
-.gallery-html-sheet iframe {
-  display: block;
-  width: 500%;
-  height: 500%;
-  transform: scale(.2);
-  transform-origin: top left;
-  border: 0;
-  background: white;
-}
-.gallery-media .gallery-fallback {
+.gallery-monogram {
+  position: relative;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .5rem;
-  background: var(--card);
+  place-items: center;
+  width: clamp(55px, 43cqw, 100px);
+  aspect-ratio: 74 / 94;
+  border: 1px solid #ffffff96;
+  border-radius: 12px;
+  color: var(--glass-light);
+  background:
+    linear-gradient(131deg, #ffffff93, #ffffff12 17%, transparent 39%, #ffffff42 49%, transparent 58%, #ffffff38 93%),
+    linear-gradient(166deg, color-mix(in srgb, var(--glass-light) 44%, #fff4), color-mix(in srgb, var(--glass-deep) 60%, #0009) 66%, color-mix(in srgb, var(--glass-mid) 92%, #fff7));
+  box-shadow:
+    inset 1px 2px 6px #ffffffe0, inset -3px -4px 10px var(--glass-deep),
+    1px 1px var(--glass-mid), 2px 1px var(--glass-deep), 3px 2px var(--glass-mid),
+    4px 2px var(--glass-deep), 5px 3px var(--glass-mid), 6px 4px #ffffff57, 10px 14px 14px #040605a6;
+  transform: rotateX(9deg) rotateY(-26deg) rotateZ(-10deg);
+}
+.gallery-monogram::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #ffffff60;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 36% 31%, #ffffff4a, transparent 69%);
+  box-shadow: inset 0 1px 2px #f8fff78a;
+  opacity: .73;
+}
+.gallery-monogram span {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  font: 600 clamp(36px, 30cqw, 67px) / 1.15 Georgia, serif;
+  text-shadow: -1px -1px #ffffffba, 1px 2px 1px var(--glass-deep), 0 0 13px var(--glass-mid);
 }
 .gallery-card { transition: transform var(--pages-settle) var(--pages-ease); }
 .pages-ui .gallery-card > a:hover { opacity: 1; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .gallery-card:hover { transform: translateY(-2px); }
-  .gallery-card:hover .gallery-media { transform: translateY(-3px); }
+  .gallery-card:hover .gallery-glass-scene { transform: translateY(-3px) scale(1.035); }
 }

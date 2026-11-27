@@ -12,7 +12,7 @@ export const metadata = { title: "Pages" };
 export default async function PagesPage() {
   const user = await requireUser();
   const [pages, origin] = await Promise.all([
-    prisma.page.findMany({ where: { owner_id: user.id, deleted_at: null, current_file: { confirmed_at: { not: null } } }, include: { current_file: true }, orderBy: { created_at: "desc" } }),
+    prisma.page.findMany({ where: { owner_id: user.id, deleted_at: null, current_file: { confirmed_at: { not: null } } }, orderBy: { created_at: "desc" } }),
     getCardsOrigin(),
   ]);
   const configured = isPagesStorageConfigured();
@@ -23,11 +23,10 @@ export default async function PagesPage() {
     <div className="pages-enter mt-8"><UploadFile disabled={!configured} /></div>
     <section className="pages-enter pages-follow mt-8" aria-label="Your pages">
       {pages.length ? <ul className="pages-gallery">{pages.map((page) => {
-        const file = page.current_file!;
         const live = page.is_live && !page.blocked_at;
         return <li key={page.id} className="gallery-card min-w-0 rounded-xl border bg-card">
           <Link href={`/dashboard/pages/${page.id}`} className="block rounded-t-xl">
-            <PageCover key={file.id} fileId={file.id} kind={file.kind} extension={file.file_name.split(".").pop() || file.kind} enabled={configured && !page.blocked_at} />
+            <PageCover title={page.title} pageId={page.id} />
             <div className="px-3 pt-3 sm:px-4">
               <h2 className="truncate font-medium" title={page.title}>{page.title}</h2>
               <p className="mt-1 truncate font-mono text-xs text-muted-foreground">/p/{page.short_code}</p>
