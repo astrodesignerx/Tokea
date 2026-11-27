@@ -1,12 +1,15 @@
-export function PageCover({ title, pageId }: { title: string; pageId: string }) {
-  const initial = title.normalize("NFC").match(/[\p{L}\p{N}]\p{M}*/u)?.[0].toUpperCase() ?? "P";
-  // Keep a page's tint stable across renames and file replacements.
-  let tint = 0;
-  for (const character of pageId) {
-    tint = (tint * 31 + character.charCodeAt(0)) % 4;
-  }
+import type { CSSProperties } from "react";
+import { getPageMonogram } from "@/lib/pages/cover";
 
-  return <div className="gallery-cover" data-tint={tint} aria-hidden="true">
+export function PageCover({ title, pageId }: { title: string; pageId: string }) {
+  const { initial, tint, palette } = getPageMonogram(title, pageId);
+  const colors = {
+    "--glass-light": palette.light,
+    "--glass-mid": palette.mid,
+    "--glass-deep": palette.deep,
+  } as CSSProperties;
+
+  return <div className="gallery-cover" data-tint={tint} style={colors} aria-hidden="true">
     <div className="gallery-glass-scene">
       <div className="gallery-monogram">
         <span>{initial}</span>

@@ -5,6 +5,10 @@ import { headers } from "next/headers";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { PRODUCT } from "@/lib/brand";
+import { getCardsOrigin } from "@/lib/cards/links";
+import { publicPageWhere } from "@/lib/pages/access";
+import { getPageMonogram, PAGE_SHARE_IMAGE_SIZE } from "@/lib/pages/cover";
 import { fileSize, isBot, type PageKind } from "@/lib/pages/rules";
 import { isPagesStorageConfigured, presignView } from "@/lib/pages/storage";
 import { FileViewer, NikoFormPill } from "@/components/pages/file-viewer";
@@ -15,13 +19,41 @@ import "@/components/pages/pages.css";
 export const dynamic = "force-dynamic";
 
 const publicPage = cache((code: string) => prisma.page.findFirst({
-  where: { short_code: code, is_live: true, deleted_at: null, blocked_at: null, current_file: { confirmed_at: { not: null } } },
+  where: publicPageWhere(code),
   include: { current_file: true },
 }));
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
-  const page = await publicPage((await params).code);
-  return { title: { absolute: page?.title ?? "Page unavailable" }, robots: { index: false, follow: false } };
+  const { code } = await params;
+  const page = await publicPage(code);
+  const robots = { index: false, follow: false };
+  if (!page) return { title: { absolute: "Page unavailable" }, robots };
+
+  const url = new URL(`/p/${encodeURIComponent(code)}`, await getCardsOrigin());
+  const image = new URL(`${url.pathname}/share-image`, url);
+  image.searchParams.set("v", `1-${getPageMonogram(page.title, page.id).initial}`);
+  const description = `Open this shared page on ${PRODUCT}.`;
+  const alt = `Glass monogram for ${page.title}`;
+
+  return {
+    title: { absolute: page.title },
+    description,
+    robots,
+    openGraph: {
+      title: page.title,
+      siteName: PRODUCT,
+      description,
+      url,
+      type: "website",
+      images: [{ url: image, alt, type: "image/png", ...PAGE_SHARE_IMAGE_SIZE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: page.title,
+      description,
+      images: [{ url: image, alt }],
+    },
+  };
 }
 
 export default async function PublicPage({ params }: { params: Promise<{ code: string }> }) {

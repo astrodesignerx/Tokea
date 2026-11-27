@@ -5,6 +5,16 @@ export class PageError extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
 }
 
+export function publicPageWhere(code: string): Prisma.PageWhereInput {
+  return {
+    short_code: code,
+    is_live: true,
+    deleted_at: null,
+    blocked_at: null,
+    current_file: { confirmed_at: { not: null } },
+  };
+}
+
 // All page mutations share this lock, including prepare, confirm and delete.
 // This serialises quota checks and prevents a late confirmation reviving a deleted page.
 export async function lockPageOwner(tx: Prisma.TransactionClient, ownerId: string) {
