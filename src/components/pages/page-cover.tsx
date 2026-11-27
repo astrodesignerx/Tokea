@@ -58,14 +58,28 @@ export function PageCover({ fileId, kind, extension, enabled }: { fileId: string
   }, [enabled, fileId, kind]);
 
   return <div ref={cover} aria-hidden="true" inert className="gallery-cover">
-    <div className="grid place-items-center gap-2 text-brand"><PageIcon kind={kind} className="size-8" /><span className="font-mono text-xs uppercase tracking-widest">{extension}</span></div>
+    <div className={`gallery-media ${ready ? "opacity-0" : "opacity-100"}`}>
+      <div className="gallery-fallback text-brand">
+        <PageIcon kind={kind} className="size-7" />
+        <span className="font-mono text-xs uppercase tracking-widest">{extension}</span>
+      </div>
+    </div>
     <div className={`gallery-media ${ready ? "opacity-100" : "opacity-0"}`}>
       {/* Private originals load directly from their signed URLs. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {url && kind === "image" && <img src={url} alt="" onLoad={() => setReady(true)} onError={() => setReady(false)} />}
       {url && kind === "video" && <video src={url + "#t=0.1"} muted playsInline preload="metadata" onLoadedData={() => setReady(true)} onError={() => setReady(false)} />}
       {kind === "pdf" && <canvas ref={canvas} />}
-      {html && <iframe sandbox="" referrerPolicy="no-referrer" title="Document preview" tabIndex={-1} srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">${html}`} onLoad={() => setReady(true)} />}
+      {html && <div className="gallery-html-sheet">
+        <iframe
+          sandbox=""
+          referrerPolicy="no-referrer"
+          title="Document preview"
+          tabIndex={-1}
+          srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">${html}`}
+          onLoad={() => setReady(true)}
+        />
+      </div>}
     </div>
   </div>;
 }
