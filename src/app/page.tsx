@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import QRCode from "qrcode";
 import {
-  ArrowRight, BarChart3, CalendarCheck, Check, ClipboardList,
+  ArrowRight, BarChart3, CalendarCheck, ClipboardList,
   FileText, IdCard, ListChecks, ListTodo, Lock, QrCode,
 } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -11,7 +11,7 @@ import { ProfileLink } from "@/components/profile/profile-link";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/marketing/wordmark";
 import { TiltCard } from "@/components/marketing/tilt-card";
-import { DotField } from "@/components/marketing/dot-field";
+import { HeroBackdrop } from "@/components/marketing/hero-backdrop";
 import { PRODUCT, TAGLINE } from "@/lib/brand";
 import { getCardsOrigin } from "@/lib/cards/links";
 import "./landing.css";
@@ -139,9 +139,9 @@ export default async function HomePage() {
   const originHost = origin.replace(/^https?:\/\//, "");
   const qrDataUrl = await QRCode.toDataURL(origin, {
     width: 320,
-    margin: 1,
+    margin: 4,
     errorCorrectionLevel: "M",
-    color: { dark: "#EDEFEE", light: "#00000000" },
+    color: { dark: "#111915", light: "#FFFFFF" },
   });
 
   return (
@@ -175,73 +175,59 @@ export default async function HomePage() {
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden border-b">
-          <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-          <DotField />
+        <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-8">
+          <section className="landing-hero" aria-labelledby="home-hero-title">
+            <HeroBackdrop />
+            <div className="relative grid items-center gap-4 px-5 pt-(--hero-top-space) pb-7 sm:px-9 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:px-12 lg:py-17">
+              <div className="hero-copy">
+                <h1
+                  id="home-hero-title"
+                  className="hero-heading rise font-display leading-[1.03] font-semibold tracking-tight text-balance"
+                  style={{ animationDelay: "60ms" }}
+                >
+                  Share by link or QR.{" "}
+                  <span className="block text-(--hero-accent)">See what comes back.</span>
+                </h1>
+                <p
+                  className="rise mt-4 max-w-lg text-base leading-relaxed text-(--hero-muted)"
+                  style={{ animationDelay: "120ms" }}
+                >
+                  Share business cards, event invitations, forms, files and service lists.
+                  Change where printed QR codes lead, organise work with team checklists,
+                  and see scans, RSVPs and replies in one dashboard.
+                </p>
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 py-20 sm:py-28 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <p className="rise nf-eyebrow">Made in Nairobi</p>
-              <h1
-                className="rise mt-5 font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
-                style={{ animationDelay: "60ms" }}
-              >
-                Hand it out.
-                <br />
-                <span className="text-brand">See what comes back.</span>
-              </h1>
-              <p
-                className="rise mt-6 max-w-lg text-base leading-relaxed text-muted-foreground"
-                style={{ animationDelay: "120ms" }}
-              >
-                {PRODUCT} puts the things your organisation hands to people on
-                short links and QR codes: business cards, event invitations,
-                forms, files and service lists. When people scan, reply, RSVP or
-                pick what they need, it lands in one dashboard.
-              </p>
-
-              <div
-                className="rise mt-9 flex flex-wrap items-center gap-3"
-                style={{ animationDelay: "180ms" }}
-              >
-                {signedIn ? (
-                  <Button asChild size="lg">
-                    <Link href="/dashboard">
-                      Go to dashboard <ArrowRight className="size-4" />
-                    </Link>
-                  </Button>
-                ) : (
-                  <>
+                <div
+                  className="rise mt-6 flex flex-wrap items-center gap-3"
+                  style={{ animationDelay: "180ms" }}
+                >
+                  {signedIn ? (
                     <Button asChild size="lg">
-                      <Link href="/signup">
-                        Start building <ArrowRight className="size-4" />
+                      <Link href="/dashboard">
+                        Go to dashboard <ArrowRight className="size-4" />
                       </Link>
                     </Button>
-                    <Button asChild size="lg" variant="outline">
-                      <Link href="/login">Sign in</Link>
-                    </Button>
-                  </>
-                )}
+                  ) : (
+                    <>
+                      <Button asChild size="lg">
+                        <Link href="/signup">
+                          Start building <ArrowRight className="size-4" />
+                        </Link>
+                      </Button>
+                      <Button asChild size="lg" variant="outline" className="hero-secondary">
+                        <Link href="/login">Sign in</Link>
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
-              <ul
-                className="rise mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
-                style={{ animationDelay: "220ms" }}
-              >
-                {["Printed codes never break", "Guests never need an account", "Works on any phone"].map((check) => (
-                  <li key={check} className="flex items-center gap-2">
-                    <Check className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                    {check}
-                  </li>
-                ))}
-              </ul>
-            </div>
 
-            {/* The card lands last, so the sentence is read before the object. */}
-            <div className="rise" style={{ animationDelay: "260ms" }}>
-              <TiltCard qrDataUrl={qrDataUrl} qrLabel={originHost} />
+              <div className="rise" style={{ animationDelay: "260ms" }}>
+                <TiltCard qrDataUrl={qrDataUrl} qrLabel={originHost} />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* Services */}
         <section className="border-b">

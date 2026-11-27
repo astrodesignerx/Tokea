@@ -3,11 +3,19 @@ import { requireUser } from "@/lib/require-user";
 import { listEventsByOwner } from "@/lib/queries/events";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { formatEventDateTime } from "@/lib/format";
 import { CalendarDays, Plus } from "lucide-react";
+import glass from "@/components/ui/glass.module.css";
 
 export const metadata = { title: "Events" };
+
+const eventDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+const eventMonth = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" });
+const eventDay = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "2-digit" });
 
 export default async function EventsPage() {
   const user = await requireUser();
@@ -47,31 +55,46 @@ export default async function EventsPage() {
         </Card>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {events.map((event) => (
-            <Link key={event.id} href={`/dashboard/events/${event.id}`}>
-              <Card className="nf-panel nf-panel-interactive h-full overflow-hidden">
-                {event.cover_image_url && (
-                  <div
-                    className="h-32 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${event.cover_image_url})` }}
-                  />
-                )}
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-medium truncate">{event.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {formatEventDateTime(event.starts_at, "UTC")}
-                      </p>
+          {events.map((event) => {
+            const published = event.status === "published";
+            const tone = published ? glass.lime : glass.mauve;
+            const surface = event.cover_image_url ? "" : glass.event;
+
+            return (
+              <Link
+                key={event.id}
+                href={`/dashboard/events/${event.id}`}
+                className={`${glass.panel} ${surface} ${tone} group grid min-h-27 grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-4 sm:p-4`}
+              >
+                {event.cover_image_url ? (
+                  // Event covers can use external image hosts. The link is named by the event title.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={event.cover_image_url} alt="" loading="lazy" className="size-[4.5rem] rounded-lg bg-muted object-cover" />
+                ) : (
+                  <div className={`${glass.mark} size-[4.5rem]`} aria-hidden="true">
+                    <div className={`${glass.surface} ${glass.tile} h-16 w-[3.25rem] content-center`}>
+                      <span className="font-mono text-[0.625rem] font-semibold tracking-widest uppercase">
+                        {eventMonth.format(event.starts_at)}
+                      </span>
+                      <span className="font-display text-[1.75rem] leading-none font-semibold tabular-nums">
+                        {eventDay.format(event.starts_at)}
+                      </span>
                     </div>
-                    <Badge variant={event.status === "published" ? "success" : "secondary"}>
-                      {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
-                    </Badge>
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                )}
+                <div className="min-w-0">
+                  <h2 className="font-semibold wrap-anywhere group-hover:underline">{event.title}</h2>
+                  <time dateTime={event.starts_at.toISOString()} className="mt-1 block text-sm text-muted-foreground">
+                    {eventDate.format(event.starts_at)} UTC
+                  </time>
+                  <span className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground capitalize">
+                    <span className={`size-1.5 rounded-full ${published ? "bg-brand" : "bg-muted-foreground"}`} aria-hidden="true" />
+                    {event.status}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

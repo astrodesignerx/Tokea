@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, CalendarCheck, ClipboardList, FileText, IdCard, ListChecks, ListTodo, Plus, QrCode } from "lucide-react";
 import { requireUser } from "@/lib/require-user";
 import { prisma } from "@/lib/db";
-import { Button } from "@/components/ui/button";
 import { PRODUCT } from "@/lib/brand";
 import { checklistCounts } from "@/lib/checklists/data";
+import glass from "@/components/ui/glass.module.css";
 
 export const metadata = { title: "Dashboard" };
 
@@ -45,6 +45,7 @@ export default async function DashboardPage() {
   const services = [
     {
       icon: IdCard,
+      tone: glass.lime,
       name: "Digital business cards",
       description:
         "A page per person with a permanent QR code. Edit the details as often as you like without reprinting.",
@@ -58,6 +59,7 @@ export default async function DashboardPage() {
     },
     {
       icon: QrCode,
+      tone: glass.blue,
       name: "Dynamic QR codes",
       description:
         "Print a code once and change where it goes whenever you like, with scan counts for each one.",
@@ -70,6 +72,7 @@ export default async function DashboardPage() {
     },
     {
       icon: ClipboardList,
+      tone: glass.amber,
       name: "Forms",
       description:
         "Build a form, publish it on its own link, and read the answers as a table, a chart or a spreadsheet.",
@@ -82,6 +85,7 @@ export default async function DashboardPage() {
     },
     {
       icon: ListTodo,
+      tone: glass.rose,
       name: "To-do",
       description: "Share a list of your services. Clients tick what they need and send it to you.",
       stats: [
@@ -93,6 +97,7 @@ export default async function DashboardPage() {
     },
     {
       icon: FileText,
+      tone: glass.blue,
       name: "Pages",
       description: "Upload HTML, a PDF, images, video or Office files. Share a full-screen page with a permanent link and QR code.",
       stats: [{ label: pages === 1 ? "page" : "pages", value: pages }],
@@ -101,6 +106,7 @@ export default async function DashboardPage() {
     },
     {
       icon: ListChecks,
+      tone: glass.mint,
       name: "Checklists",
       description: "Keep personal to-do lists or invite a team. Assign tasks, set due dates and see who did what.",
       stats: [
@@ -112,6 +118,7 @@ export default async function DashboardPage() {
     },
     {
       icon: CalendarCheck,
+      tone: glass.mauve,
       name: "Events and RSVPs",
       description:
         "A public page per event, a magic link per guest, and QR check-in at the door.",
@@ -121,6 +128,7 @@ export default async function DashboardPage() {
     },
     {
       icon: BarChart3,
+      tone: glass.neutral,
       name: "Analytics",
       description:
         "Every scan of every code, which links get used, and where the activity comes from.",
@@ -145,49 +153,56 @@ export default async function DashboardPage() {
         Everything this account can hand to people, in one place.
       </p>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map(({ icon: Icon, name, description, stats, href, action }) => (
-          <div key={name} className="nf-panel nf-panel-interactive flex flex-col p-6">
-            <Icon className="size-5 text-brand" />
-            <h2 className="mt-4 font-display text-lg font-medium">{name}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map(({ icon: Icon, tone, name, description, stats, href, action }) => (
+          <article
+            key={name}
+            className={`${glass.panel} ${glass.service} ${tone} grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-4 p-4 sm:flex sm:flex-col sm:p-5`}
+          >
+            <div className={`${glass.mark} row-span-2 h-14 w-14`} aria-hidden="true">
+              <div className={`${glass.surface} ${glass.tile} h-10 w-[3.25rem]`}>
+                <Icon className="size-6" strokeWidth={1.5} />
+              </div>
+            </div>
+            <h2 className="min-w-0 font-display text-base font-semibold sm:mt-3">{name}</h2>
+            <p className="col-start-2 mt-1 text-sm leading-relaxed text-muted-foreground">
               {description}
             </p>
 
-            <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+            <ul className="col-span-full mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-4 text-xs text-muted-foreground">
               {stats.map(({ label, value }) => (
-                <div key={label}>
-                  <dd className="font-display text-2xl font-medium tabular-nums">
-                    {value}
-                  </dd>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                </div>
+                <li key={label}>
+                  <strong className="font-semibold text-foreground tabular-nums">{value}</strong>{" "}
+                  {label}
+                </li>
               ))}
-            </dl>
+            </ul>
 
-            {/* mt-auto keeps every tile's buttons on one line. */}
-            <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
-              <Button asChild size="sm" variant="outline">
-                <Link href={href}>
-                  Open <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
+            <div className="col-span-full mt-3 flex w-full flex-wrap items-center justify-between gap-x-3 border-t pt-1 text-sm">
+              <Link
+                href={href}
+                aria-label={`Open ${name}`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                Open <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
               {action && (
-                <Button asChild size="sm" variant="ghost">
-                  <Link href={action.href}>
-                    <Plus className="size-3.5" /> {action.label}
-                  </Link>
-                </Button>
+                <Link
+                  href={action.href}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" /> {action.label}
+                </Link>
               )}
             </div>
-          </div>
+          </article>
         ))}
 
         {/*
           Named rather than hidden. An empty-looking grid would suggest the
           product is finished; it is not.
         */}
-        <div className="nf-panel flex flex-col justify-center border-dashed! bg-transparent! p-6">
+        <div className={`${glass.panel} flex flex-col justify-center border-dashed! bg-transparent! p-5`}>
           <h2 className="font-display text-lg font-medium text-muted-foreground">
             More coming
           </h2>

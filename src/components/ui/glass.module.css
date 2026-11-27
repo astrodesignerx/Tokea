@@ -1,0 +1,110 @@
+.lime {
+  --glass-light: #e2f6b1;
+  --glass-mid: #92b751;
+  --glass-deep: #354f27;
+}
+
+.blue {
+  --glass-light: #c1f5ff;
+  --glass-mid: #56bccb;
+  --glass-deep: #284c55;
+}
+
+.mauve {
+  --glass-light: #efdbff;
+  --glass-mid: #b393e3;
+  --glass-deep: #4e3a69;
+}
+
+.amber {
+  --glass-light: #ffe8ac;
+  --glass-mid: #ca9560;
+  --glass-deep: #624125;
+}
+
+.rose {
+  --glass-light: #ffdce5;
+  --glass-mid: #c6879c;
+  --glass-deep: #64364e;
+}
+
+.mint {
+  --glass-light: #d4f8e4;
+  --glass-mid: #75b69c;
+  --glass-deep: #2f5148;
+}
+
+.neutral {
+  --glass-light: #eaf1f3;
+  --glass-mid: #91a5ad;
+  --glass-deep: #3d494f;
+}
+
+.surface {
+  color: var(--glass-light);
+  border: 1px solid #ffffff96;
+  background:
+    linear-gradient(131deg, #ffffff8a, #ffffff12 19%, transparent 34%, #ffffff48 48%, transparent 64%, #ffffff36 93%),
+    radial-gradient(ellipse at 20% 15%, color-mix(in srgb, var(--glass-light) 45%, transparent), transparent 62%),
+    linear-gradient(170deg, var(--glass-mid), var(--glass-deep) 68%, var(--glass-mid));
+  box-shadow:
+    inset 1px 2px 6px #ffffffbb,
+    inset -2px -3px 7px var(--glass-deep),
+    1px 1px var(--glass-mid),
+    2px 1px var(--glass-deep),
+    3px 2px var(--glass-mid),
+    4px 2px #ffffff59,
+    6px 9px 13px #05060550;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+
+.service {
+  background:
+    radial-gradient(ellipse 9rem 7rem at 2rem 1.5rem, color-mix(in srgb, var(--glass-mid) 16%, transparent), transparent 80%),
+    var(--card);
+}
+
+.event {
+  background:
+    radial-gradient(ellipse 8rem 6rem at 2rem 50%, color-mix(in srgb, var(--glass-mid) 16%, transparent), transparent 80%),
+    var(--card);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  perspective: 360px;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  transform: rotateX(11deg) rotateY(-22deg) rotateZ(-10deg);
+  text-shadow: 0 1px 2px var(--glass-deep);
+}
+
+.tile svg {
+  filter: drop-shadow(0 1px 2px var(--glass-deep));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .panel:focus-within .tile {
+    transform: translateY(-3px) rotateX(8deg) rotateY(-15deg) rotateZ(-7deg);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panel:hover .tile {
+    transform: translateY(-3px) rotateX(8deg) rotateY(-15deg) rotateZ(-7deg);
+  }
+}

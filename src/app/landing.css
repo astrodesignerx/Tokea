@@ -1,24 +1,11 @@
 /*
  * Marketing page styling.
  *
- * Scoped under .landing so none of it reaches the app. Everything animated
- * here is transform or opacity, so it stays on the compositor.
+ * Scoped under .landing so none of it reaches the dashboard.
  */
 
 .landing {
-  /*
-   * Read by the canvas in components/marketing/dot-field.tsx. The unlit tone
-   * differs per theme: a mid grey that reads as texture on near-black is
-   * distinctly noisy on white, so the light theme lifts it close to the
-   * background.
-   */
   --landing-nudge-duration: 160ms;
-  --dot-base: #D3D2CE;
-  --dot-lit: var(--brand);
-}
-
-.dark .landing {
-  --dot-base: #595854;
 }
 
 /* entry */
@@ -34,16 +21,130 @@
 
 /* hero backdrop */
 
-/*
- * A hairline grid behind the dot field. Two repeating gradients rather than an
- * image, faded out at the edges so the section has no hard border.
- */
-.landing .grid-backdrop {
+.landing .landing-hero {
+  --hero-base: #121a16;
+  --hero-accent: #c8eb79;
+  --hero-muted: #d6dfcb;
+  --hero-border: #647258;
+  --hero-drift-time: 18s;
+  --hero-top-space: 1.75rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #455439;
+  border-radius: 1rem;
+  color: #f4f5ec;
+  background: var(--hero-base);
+}
+
+.landing .hero-copy {
+  container-type: inline-size;
+}
+
+.landing .hero-heading {
+  font-size: clamp(1.75rem, 9.6cqi, 3rem);
+}
+
+.landing .hero-light,
+.landing .hero-grid {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.landing .hero-light {
+  inset: -24%;
+  transform-origin: 75% 55%;
+  background:
+    radial-gradient(ellipse 35% 45% at 72% 63%, #68943da3, transparent 75%),
+    radial-gradient(ellipse 29% 30% at 86% 58%, #639f9a63, transparent 78%),
+    radial-gradient(ellipse 31% 28% at 61% 69%, #a2ac344b, transparent 78%);
+}
+
+.landing .hero-grid {
+  inset: 0;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 20%, transparent 75%);
+    linear-gradient(180deg, var(--hero-base) 12%, #121a16d6 44%, transparent 86%),
+    linear-gradient(90deg, #cbe6ac1c 1px, transparent 1px),
+    linear-gradient(0deg, #cbe6ac1c 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
+
+@media (min-width: 64rem) {
+  .landing .hero-grid {
+    background-image:
+      linear-gradient(90deg, var(--hero-base), #121a16d6 36%, transparent 76%),
+      linear-gradient(90deg, #cbe6ac1c 1px, transparent 1px),
+      linear-gradient(0deg, #cbe6ac1c 1px, transparent 1px);
+  }
+}
+
+.landing .hero-motion-toggle,
+.landing .tilt-flip {
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--hero-border);
+  border-radius: var(--radius);
+  background: #18221a;
+  color: var(--hero-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.landing .hero-motion-toggle {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  z-index: 1;
+  display: none;
+}
+
+.landing .hero-motion-toggle:is(:hover, :focus-visible),
+.landing .tilt-flip:is(:hover, :focus-visible) {
+  border-color: var(--hero-accent);
+  color: #fff;
+}
+
+.landing .landing-hero :is(button, a):focus-visible {
+  outline: 2px solid var(--hero-accent);
+  outline-offset: 3px;
+}
+
+.landing .hero-secondary {
+  border-color: var(--hero-border);
+  background: #18221a;
+  color: #f4f5ec;
+}
+
+.landing .hero-secondary:hover {
+  border-color: var(--hero-accent);
+  background: #263427;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing .landing-hero {
+    --hero-top-space: 3.75rem;
+  }
+
+  .landing .hero-motion-toggle {
+    display: inline-flex;
+  }
+
+  .landing .hero-light {
+    animation: landing-hero-drift var(--hero-drift-time) var(--ease-in-out) infinite alternate;
+  }
+
+  .landing .hero-light[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes landing-hero-drift {
+  from { transform: translate3d(-7%, 2%, 0) rotate(-9deg) scale(1); opacity: .64; }
+  to { transform: translate3d(7%, -3%, 0) rotate(14deg) scale(1.14); opacity: .98; }
 }
 
 /* the 3D card */
@@ -52,11 +153,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+}
+
+.landing .tilt-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 30rem);
+  padding: 2rem min(11%, 3.5rem) 1.5rem;
+  perspective: 760px;
+}
+
+.landing .tilt-layer {
+  position: absolute;
+  top: 21%;
+  display: grid;
+  width: 40%;
+  aspect-ratio: 1.26;
+  border-radius: var(--radius-panel);
+  padding: 0.75rem;
+}
+
+.landing .tilt-form {
+  inset-inline-start: 8%;
+  transform: rotateX(17deg) rotateY(-22deg) rotateZ(-29deg);
+}
+
+.landing .tilt-invite {
+  inset-inline-end: 8%;
+  justify-items: end;
+  transform: rotateX(13deg) rotateY(-17deg) rotateZ(18deg);
 }
 
 .landing .tilt-frame {
-  /* Distance from the viewer. Lower is a wider lens and a stronger effect. */
+  position: relative;
   perspective: 900px;
   width: min(20rem, 100%);
   aspect-ratio: 1.66;
@@ -67,14 +197,15 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  /* Pointer movement sets the rotation variables; the flip is added on top. */
-  transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--flip, 0deg)));
-  transition: transform 320ms var(--ease);
-  will-change: transform;
+  transform:
+    rotateX(calc(9deg + var(--rx, 0deg)))
+    rotateY(calc(-17deg + var(--ry, 0deg)))
+    rotateZ(-9deg);
+  transition: transform var(--dur-3) var(--ease);
 }
 
 .landing .tilt-card.is-flipped {
-  --flip: 180deg;
+  transform: rotateY(180deg);
 }
 
 .landing .tilt-face {
@@ -82,49 +213,25 @@
   inset: 0;
   overflow: hidden;
   border-radius: var(--radius-panel);
-  border: 1px solid var(--border);
-  background:
-    linear-gradient(160deg, var(--card) 0%, var(--background) 100%);
-  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
   backface-visibility: hidden;
+}
+
+.landing .tilt-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #0b1809a6, #0b180966 42%, transparent 75%);
 }
 
 .landing .tilt-back {
   transform: rotateY(180deg);
-}
-
-/* Specular highlight, positioned from --gx/--gy as the pointer moves. */
-.landing .tilt-glare {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--gx, 50%) var(--gy, 50%),
-    color-mix(in srgb, var(--brand) 16%, transparent),
-    transparent 55%
-  );
-  opacity: 0;
-  transition: opacity var(--fast) var(--ease);
-}
-
-.landing .tilt-frame:hover .tilt-glare {
-  opacity: 1;
+  border: 1px solid var(--hero-border);
+  background: #18221a;
+  color: var(--hero-muted);
 }
 
 .landing .tilt-flip {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  padding: 0.375rem 0.75rem;
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
-}
-
-.landing .tilt-flip:hover {
-  color: var(--foreground);
-  border-color: color-mix(in srgb, var(--brand) 50%, transparent);
 }
 
 
@@ -172,9 +279,7 @@
   }
   /* Tilt is pointer-driven rather than an animation, so it is disabled here. */
   .landing .tilt-card {
-    transform: none;
-  }
-  .landing .tilt-card.is-flipped {
-    transform: rotateY(180deg);
+    --rx: 0deg;
+    --ry: 0deg;
   }
 }
